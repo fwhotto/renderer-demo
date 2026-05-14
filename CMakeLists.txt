@@ -14,6 +14,7 @@ list(APPEND CMAKE_PREFIX_PATH "/opt/homebrew/opt/qtbase")
 find_package(Vulkan REQUIRED)
 find_package(Qt6 REQUIRED COMPONENTS Core Gui Widgets)
 find_package(ITK REQUIRED)
+find_package(Eigen3 REQUIRED NO_MODULE)
 
 add_executable(renderer-demo
     src/main.cpp
@@ -25,4 +26,5 @@ target_link_libraries(renderer-demo PRIVATE
     Qt6::Gui
     Qt6::Widgets
     ${ITK_LIBRARIES}
+    Eigen3::Eigen
 )
