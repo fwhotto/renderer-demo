@@ -1,0 +1,26 @@
+cmake_minimum_required(VERSION 3.22)
+project(renderer-demo VERSION 0.1.0 LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+set(CMAKE_AUTOMOC ON)
+set(CMAKE_AUTOUIC ON)
+set(CMAKE_AUTORCC ON)
+
+find_package(Vulkan REQUIRED)
+find_package(Qt6 REQUIRED COMPONENTS Core Gui Widgets)
+find_package(ITK REQUIRED)
+include(${ITK_USE_FILE})
+
+add_executable(renderer-demo
+    src/main.cpp
+)
+
+target_link_libraries(renderer-demo PRIVATE
+    Vulkan::Vulkan
+    Qt6::Core
+    Qt6::Gui
+    Qt6::Widgets
+    ${ITK_LIBRARIES}
+)
