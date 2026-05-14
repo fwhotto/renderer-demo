@@ -7,11 +7,13 @@
 
 #include <itkImageFileReader.h>
 #include <itkImage.h>
+#include <itkNrrdImageIOFactory.h>
 
 #include <sstream>
 
 static QString loadImageInfo(const QString &path)
 {
+    itk::NrrdImageIOFactory::RegisterOneFactory();
     using PixelType = float;
     constexpr unsigned int Dim = 3;
     using ImageType = itk::Image<PixelType, Dim>;
