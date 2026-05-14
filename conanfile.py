@@ -11,8 +11,8 @@ class RendererDemo(ConanFile):
     def requirements(self):
         self.requires("vulkan-headers/1.3.268.0")
         self.requires("vulkan-loader/1.3.268.0")
-        self.requires("qt/6.7.1")
         self.requires("itk/5.3.0")
+        self.requires("libjpeg/9f", override=True)
 
     def layout(self):
         cmake_layout(self)

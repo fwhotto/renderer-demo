@@ -8,10 +8,12 @@ set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTOUIC ON)
 set(CMAKE_AUTORCC ON)
 
+# Conan manages Vulkan and ITK; Qt comes from the system (Homebrew)
+list(APPEND CMAKE_PREFIX_PATH "/opt/homebrew/opt/qtbase")
+
 find_package(Vulkan REQUIRED)
 find_package(Qt6 REQUIRED COMPONENTS Core Gui Widgets)
 find_package(ITK REQUIRED)
-include(${ITK_USE_FILE})
 
 add_executable(renderer-demo
     src/main.cpp
