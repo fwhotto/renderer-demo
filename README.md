@@ -2,6 +2,8 @@
 
 A volumetric renderer for medical images (CT, MRI) built with C++20, Vulkan, Qt, and ITK.
 
+![alt text](<Screenshot 2026-05-15 at 11.41.28.png>)
+
 ## Tech stack
 
 | Concern | Library |
