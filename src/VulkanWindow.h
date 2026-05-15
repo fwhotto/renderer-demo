@@ -1,0 +1,41 @@
+#pragma once
+#include <QVulkanWindow>
+#include <optional>
+#include "VolumeLoader.h"
+
+struct CameraState {
+    float azimuth      = 0.0f;
+    float elevation    = 0.3f;
+    float distance     = 2.5f;
+    float windowCenter = 400.0f;
+    float windowWidth  = 2000.0f;
+    float stepScale    = 1.0f;
+};
+
+class VulkanWindow : public QVulkanWindow {
+    Q_OBJECT
+public:
+    explicit VulkanWindow(QWindow *parent = nullptr);
+
+    QVulkanWindowRenderer *createRenderer() override;
+
+    void setVolumeData(VolumeData data);
+
+    const CameraState &cameraState() const { return m_cam; }
+    CameraState       &cameraStateRef()    { return m_cam; }
+    std::optional<VolumeData> takePendingVolume();
+
+signals:
+    void volumeLoaded(float minVal, float maxVal);
+
+protected:
+    void mousePressEvent(QMouseEvent *e) override;
+    void mouseMoveEvent(QMouseEvent *e) override;
+    void wheelEvent(QWheelEvent *e) override;
+
+private:
+    CameraState               m_cam;
+    QPointF                   m_lastMouse;
+    bool                      m_dragging = false;
+    std::optional<VolumeData> m_pending;
+};

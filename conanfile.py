@@ -9,6 +9,7 @@ class RendererDemo(ConanFile):
     generators = "CMakeToolchain", "CMakeDeps"
 
     def requirements(self):
+        self.requires("doctest/[>=2.5.2 <3]")
         self.requires("vulkan-headers/1.3.268.0")
         self.requires("vulkan-loader/1.3.268.0")
         self.requires("itk/5.3.0")
