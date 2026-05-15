@@ -20,6 +20,8 @@ public:
     QVulkanWindowRenderer *createRenderer() override;
 
     void setVolumeData(VolumeData data);
+    void requestRender();
+    void markFrameRendered();
 
     const CameraState &cameraState() const { return m_cam; }
     CameraState       &cameraStateRef()    { return m_cam; }
@@ -29,6 +31,7 @@ signals:
     void volumeLoaded(float minVal, float maxVal);
 
 protected:
+    bool event(QEvent *event) override;
     void mousePressEvent(QMouseEvent *e) override;
     void mouseMoveEvent(QMouseEvent *e) override;
     void wheelEvent(QWheelEvent *e) override;
@@ -37,5 +40,6 @@ private:
     CameraState               m_cam;
     QPointF                   m_lastMouse;
     bool                      m_dragging = false;
+    bool                      m_renderPending = true;
     std::optional<VolumeData> m_pending;
 };

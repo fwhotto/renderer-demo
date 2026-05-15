@@ -3,6 +3,7 @@
 
 #include <QMatrix4x4>
 #include <QVulkanDeviceFunctions>
+#include <QtLogging>
 #include <cstring>
 #include <stdexcept>
 
@@ -27,7 +28,9 @@ struct CameraUBO {
 
 VolumeRenderer::VolumeRenderer(VulkanWindow *window)
     : m_window(window)
-{}
+{
+    qInfo() << "VolumeRenderer constructed";
+}
 
 // ── helpers ──────────────────────────────────────────────────────────────────
 
@@ -60,9 +63,11 @@ static VkShaderModule createShader(VkDevice dev, QVulkanDeviceFunctions *df,
 
 void VolumeRenderer::initResources()
 {
+    qInfo() << "VolumeRenderer initResources begin";
     VkDevice dev = m_window->device();
     auto    *df  = m_window->vulkanInstance()->deviceFunctions(dev);
     m_frameCount = m_window->concurrentFrameCount();
+    qInfo() << "VolumeRenderer frame count:" << m_frameCount;
 
     // --- per-frame UBOs ---
     for (int i = 0; i < m_frameCount; ++i) {
@@ -149,14 +154,18 @@ void VolumeRenderer::initResources()
     // --- upload volume if pending ---
     auto pending = m_window->takePendingVolume();
     if (pending) {
+        qInfo() << "VolumeRenderer uploading pending volume during initResources";
         uploadVolume(*pending);
         emit m_window->volumeLoaded(pending->minVal, pending->maxVal);
     }
 
+    qInfo() << "VolumeRenderer initResources end";
 }
 
 void VolumeRenderer::uploadVolume(const VolumeData &vol)
 {
+    qInfo() << "VolumeRenderer uploadVolume begin"
+            << vol.size[0] << vol.size[1] << vol.size[2];
     VkDevice dev = m_window->device();
     auto    *df  = m_window->vulkanInstance()->deviceFunctions(dev);
     auto    *f   = m_window->vulkanInstance()->functions();
@@ -325,10 +334,12 @@ void VolumeRenderer::uploadVolume(const VolumeData &vol)
     }
 
     m_hasVolume = true;
+    qInfo() << "VolumeRenderer uploadVolume end";
 }
 
 void VolumeRenderer::buildPipeline()
 {
+    qInfo() << "VolumeRenderer buildPipeline begin";
     VkDevice dev = m_window->device();
     auto    *df  = m_window->vulkanInstance()->deviceFunctions(dev);
 
@@ -406,20 +417,26 @@ void VolumeRenderer::buildPipeline()
     pci.renderPass          = m_window->defaultRenderPass();
 
     df->vkCreateGraphicsPipelines(dev, VK_NULL_HANDLE, 1, &pci, nullptr, &m_pipeline);
+    qInfo() << "VolumeRenderer buildPipeline created pipeline:" << (m_pipeline != VK_NULL_HANDLE);
 
     df->vkDestroyShaderModule(dev, vertMod, nullptr);
     df->vkDestroyShaderModule(dev, fragMod, nullptr);
+    qInfo() << "VolumeRenderer buildPipeline end";
 }
 
 // ── swap chain callbacks ────────────────────────────────────────────────────
 
 void VolumeRenderer::initSwapChainResources()
 {
+    qInfo() << "VolumeRenderer initSwapChainResources begin"
+            << "size:" << m_window->swapChainImageSize();
     buildPipeline();
+    qInfo() << "VolumeRenderer initSwapChainResources end";
 }
 
 void VolumeRenderer::releaseSwapChainResources()
 {
+    qInfo() << "VolumeRenderer releaseSwapChainResources";
     VkDevice dev = m_window->device();
     auto    *df  = m_window->vulkanInstance()->deviceFunctions(dev);
 
@@ -433,6 +450,7 @@ void VolumeRenderer::releaseSwapChainResources()
 
 void VolumeRenderer::releaseResources()
 {
+    qInfo() << "VolumeRenderer releaseResources begin";
     VkDevice dev = m_window->device();
     auto    *df  = m_window->vulkanInstance()->deviceFunctions(dev);
 
@@ -454,12 +472,21 @@ void VolumeRenderer::releaseResources()
         df->vkFreeMemory(dev, m_uboMem[i], nullptr);
         m_ubo[i] = VK_NULL_HANDLE; m_uboMem[i] = VK_NULL_HANDLE;
     }
+    qInfo() << "VolumeRenderer releaseResources end";
 }
 
 // ── startNextFrame ────────────────────────────────────────────────────────────
 
 void VolumeRenderer::startNextFrame()
 {
+    static int frameLogCount = 0;
+    if (frameLogCount < 5) {
+        qInfo() << "VolumeRenderer startNextFrame" << frameLogCount
+                << "has volume:" << m_hasVolume
+                << "pipeline:" << (m_pipeline != VK_NULL_HANDLE);
+        ++frameLogCount;
+    }
+
     VkDevice dev = m_window->device();
     auto    *df  = m_window->vulkanInstance()->deviceFunctions(dev);
 
@@ -504,15 +531,16 @@ void VolumeRenderer::startNextFrame()
     // Record commands.
     VkCommandBuffer cmd = m_window->currentCommandBuffer();
 
-    VkClearValue clearVal{};
-    clearVal.color = {{0.0f, 0.0f, 0.0f, 1.0f}};
+    VkClearValue clearValues[3]{};
+    clearValues[0].color = clearValues[2].color = {{0.0f, 0.0f, 0.0f, 1.0f}};
+    clearValues[1].depthStencil = {1.0f, 0};
     VkRenderPassBeginInfo rpbi{};
     rpbi.sType           = VK_STRUCTURE_TYPE_RENDER_PASS_BEGIN_INFO;
     rpbi.renderPass      = m_window->defaultRenderPass();
     rpbi.framebuffer     = m_window->currentFramebuffer();
     rpbi.renderArea      = {{0, 0}, {uint32_t(sz.width()), uint32_t(sz.height())}};
-    rpbi.clearValueCount = 1;
-    rpbi.pClearValues    = &clearVal;
+    rpbi.clearValueCount = m_window->sampleCountFlagBits() > VK_SAMPLE_COUNT_1_BIT ? 3 : 2;
+    rpbi.pClearValues    = clearValues;
     df->vkCmdBeginRenderPass(cmd, &rpbi, VK_SUBPASS_CONTENTS_INLINE);
 
     VkViewport viewport{0, 0, float(sz.width()), float(sz.height()), 0, 1};
@@ -529,6 +557,11 @@ void VolumeRenderer::startNextFrame()
 
     df->vkCmdEndRenderPass(cmd);
 
+    const bool logFrame = frameLogCount < 5;
+    if (logFrame)
+        qInfo() << "VolumeRenderer before frameReady";
     m_window->frameReady();
-    m_window->requestUpdate();
+    m_window->markFrameRendered();
+    if (logFrame)
+        qInfo() << "VolumeRenderer after frameReady";
 }

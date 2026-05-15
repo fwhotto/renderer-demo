@@ -47,6 +47,7 @@ add_custom_target(shaders DEPENDS
 # ── Executable ────────────────────────────────────────────────────────────────
 add_executable(renderer-demo
     src/main.cpp
+    src/ClearVulkanWindow.cpp
     src/MainWindow.cpp
     src/VulkanWindow.cpp
     src/VolumeRenderer.cpp

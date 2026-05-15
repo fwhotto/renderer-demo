@@ -58,29 +58,36 @@ MainWindow::MainWindow(VulkanWindow *vkWin, QWidget *parent)
         if (!m_vkWin)
             return;
         m_vkWin->cameraStateRef().windowCenter = static_cast<float>(v);
-        m_vkWin->requestUpdate();
+        m_vkWin->requestRender();
     });
     connect(m_widthSlider, &QSlider::valueChanged, this, [this](int v) {
         if (!m_vkWin)
             return;
         m_vkWin->cameraStateRef().windowWidth = static_cast<float>(v);
-        m_vkWin->requestUpdate();
+        m_vkWin->requestRender();
     });
 
     if (vkWin)
         attachVulkanWindow(vkWin);
 }
 
-void MainWindow::attachVulkanWindow(VulkanWindow *vkWin)
+void MainWindow::attachVulkanWindow(QVulkanWindow *vkWin)
 {
-    m_vkWin = vkWin;
+    m_vkWin = qobject_cast<VulkanWindow *>(vkWin);
 
+    qInfo() << "Creating Vulkan window container";
     QWidget *container = QWidget::createWindowContainer(vkWin, this);
     container->setMinimumSize(640, 480);
+    qInfo() << "Setting Vulkan central widget";
     setCentralWidget(container);
+    qInfo() << "Vulkan central widget set";
 
-    connect(vkWin, &VulkanWindow::volumeLoaded, this, &MainWindow::onVolumeLoaded);
-    showStatusMessage("Open a NRRD image via File > Open Image...");
+    if (m_vkWin) {
+        connect(m_vkWin, &VulkanWindow::volumeLoaded, this, &MainWindow::onVolumeLoaded);
+        showStatusMessage("Open a NRRD image via File > Open Image...");
+    } else {
+        showStatusMessage("Clear-only Vulkan renderer attached");
+    }
 }
 
 void MainWindow::showStatusMessage(const QString &message)

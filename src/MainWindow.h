@@ -1,6 +1,7 @@
 #pragma once
 #include <QMainWindow>
 
+class QVulkanWindow;
 class VulkanWindow;
 class QSlider;
 class QLabel;
@@ -9,7 +10,7 @@ class MainWindow : public QMainWindow {
     Q_OBJECT
 public:
     explicit MainWindow(VulkanWindow *vkWin = nullptr, QWidget *parent = nullptr);
-    void attachVulkanWindow(VulkanWindow *vkWin);
+    void attachVulkanWindow(QVulkanWindow *vkWin);
     void showStatusMessage(const QString &message);
 
 private slots:

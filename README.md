@@ -52,5 +52,7 @@ cmake --build --preset conan-debug
 ## MVP roadmap
 
 1. [x] Basic Qt window with File > Open Image...
-2. [ ] Load a CT image using ITK
-3. [ ] Volumetric render via Vulkan
+2. [x] Load a CT image using ITK
+3. [x] Volumetric render via Vulkan
+
+
