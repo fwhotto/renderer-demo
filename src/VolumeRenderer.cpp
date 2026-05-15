@@ -503,10 +503,11 @@ void VolumeRenderer::startNextFrame()
     int frame = m_window->currentFrame();
 
     QMatrix4x4 view;
-    float ex = cam.distance * std::cos(cam.elevation) * std::sin(cam.azimuth);
-    float ey = cam.distance * std::sin(cam.elevation);
-    float ez = cam.distance * std::cos(cam.elevation) * std::cos(cam.azimuth);
-    view.lookAt(QVector3D(ex, ey, ez), QVector3D(0, 0, 0), QVector3D(0, 1, 0));
+    const QVector3D target(cam.targetX, cam.targetY, cam.targetZ);
+    float ex = target.x() + cam.distance * std::cos(cam.elevation) * std::sin(cam.azimuth);
+    float ey = target.y() + cam.distance * std::sin(cam.elevation);
+    float ez = target.z() + cam.distance * std::cos(cam.elevation) * std::cos(cam.azimuth);
+    view.lookAt(QVector3D(ex, ey, ez), target, QVector3D(0, 1, 0));
 
     QMatrix4x4 proj;
     QSize sz = m_window->swapChainImageSize();
